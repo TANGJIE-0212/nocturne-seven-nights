@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="UTF-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>夜航 · 睡眠记录</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #090f20;
+      color: #eef2ff;
+      font:
+        14px/1.6 system-ui,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    main {
+      max-width: 1100px;
+      padding: 24px;
+      margin: auto;
+    }
+    header,
+    .line,
+    nav,
+    .filters {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    header {
+      padding-bottom: 20px;
+    }
+    strong {
+      font-size: 21px;
+      letter-spacing: 2px;
+    }
+    strong:before {
+      content: "◒";
+      color: #b6a8ff;
+      margin-right: 10px;
+    }
+    small,
+    p,
+    footer,
+    .day {
+      color: #acb9d6;
+      font-size: 13px;
+    }
+    button {
+      font: inherit;
+      color: inherit;
+      border: 1px solid transparent;
+      cursor: pointer;
+      background: transparent;
+      border-radius: 10px;
+      padding: 7px 13px;
+    }
+    button:focus-visible,
+    summary:focus-visible {
+      outline: 3px solid #ffda92;
+    }
+    button:hover {
+      background: #273351;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 26px;
+    }
+    h2 {
+      font-size: 17px;
+    }
+    .filters button {
+      border-color: #384463;
+    }
+    .filters button[aria-pressed="true"] {
+      background: #283552;
+      border-color: #667398;
+    }
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 7px;
+      background: #b7a3ff;
+    }
+    .phone {
+      background: #55dbd4;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 4fr 6fr;
+      gap: 16px;
+      margin: 18px 0 16px;
+    }
+    section,
+    details {
+      border-radius: 21px;
+      border: 1px solid #293451;
+      background: #121c33;
+      padding: 23px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero {
+      background: linear-gradient(150deg, #343867, #212f59 60%, #172343);
+      isolation: isolate;
+    }
+    .hero svg {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+    }
+    .hero p {
+      color: #e5e3ff;
+    }
+    .big {
+      font-size: 50px;
+      font-weight: 550;
+      letter-spacing: -2px;
+      line-height: 1.4;
+      margin: 6px 0;
+    }
+    .big span {
+      font-size: 15px;
+      letter-spacing: 0;
+      margin: 0 9px;
+    }
+    .week {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      margin-top: 13px;
+    }
+    .week button {
+      display: grid;
+      justify-items: center;
+      gap: 5px;
+      padding: 6px 0;
+      font-size: 12px;
+    }
+    .week button[aria-pressed="true"] {
+      background: #29385e;
+      border-color: #52648c;
+    }
+    .bar {
+      height: 88px;
+      width: 17px;
+      background: #202e4b;
+      border-radius: 8px;
+      display: flex;
+      align-items: end;
+    }
+    .bar i {
+      width: 100%;
+      background: #817cbe;
+      border-radius: 8px;
+    }
+    [aria-pressed="true"] .bar i {
+      background: linear-gradient(#9af4eb, #709dea);
+    }
+    .day {
+      font-size: 12px;
+    }
+    .numbers {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      margin: 18px 0 8px;
+    }
+    .numbers div + div {
+      border-left: 1px solid #34405b;
+      padding-left: 20px;
+    }
+    b {
+      display: block;
+      font-size: 25px;
+      font-weight: 550;
+    }
+    b:first-letter {
+      font-variant-numeric: tabular-nums;
+    }
+    .numbers div:nth-child(3) {
+      color: #7ae5df;
+    }
+    .tracks {
+      display: grid;
+      grid-template-columns: 60px 1fr;
+      align-items: center;
+      row-gap: 13px;
+      margin: 20px 0;
+    }
+    .tracks svg {
+      display: block;
+      width: 100%;
+      height: 21px;
+      border-radius: 5px;
+      background: #0b1327;
+    }
+    .axis {
+      position: relative;
+      height: 36px;
+      font-size: 12px;
+      color: #c7d3ec;
+      line-height: 1.35;
+    }
+    .axis span {
+      position: absolute;
+      text-align: center;
+      transform: translateX(-50%);
+      white-space: nowrap;
+    }
+    .axis span:first-child {
+      transform: none;
+    }
+    .axis span:last-child {
+      transform: translateX(-100%);
+    }
+    .axis em {
+      font-style: normal;
+      color: #a9b5d4;
+      font-size: 11px;
+    }
+    .note {
+      background: #1c2844;
+      border-radius: 12px;
+      padding: 12px 15px;
+      color: #d7e2fc;
+    }
+    .stripe {
+      display: inline-block;
+      background: repeating-linear-gradient(
+        125deg,
+        #f5d19d 0 3px,
+        #70544e 3px 5px
+      );
+      width: 16px;
+      height: 10px;
+      border-radius: 2px;
+      margin: 0 5px 0 10px;
+    }
+    details {
+      margin-top: 14px;
+      padding: 14px 23px;
+    }
+    summary {
+      cursor: pointer;
+    }
+    table {
+      width: 100%;
+      text-align: left;
+      font-size: 13px;
+    }
+    th,
+    td {
+      padding: 8px 0;
+      border-bottom: 1px solid #293451;
+    }
+    footer {
+      margin: 15px 0;
+      text-align: center;
+    }
+    #reset {
+      color: #c4ceea;
+      padding-right: 5px;
+    }
+    #date {
+      font-size: 16px;
+    }
+    .label {
+      font-size: 13px;
+    }
+    .empty {
+      padding: 18px;
+      text-align: center;
+      color: #c2cce2;
+    }
+    @media (max-width: 760px) {
+      main {
+        padding: 16px;
+      }
+      nav {
+        align-items: start;
+        flex-direction: column;
+      }
+      .filters {
+        width: 100%;
+        gap: 6px;
+        justify-content: start;
+      }
+      .filters button {
+        padding: 7px 12px;
+      }
+      #reset {
+        margin-left: auto;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin: 12px 0;
+      }
+      section,
+      details {
+        padding: 16px;
+      }
+      .hero {
+        min-height: 196px;
+      }
+      .big {
+        font-size: 40px;
+      }
+      .week {
+        gap: 2px;
+      }
+      .bar {
+        height: 64px;
+      }
+      .numbers div + div {
+        padding-left: 7px;
+      }
+      b {
+        font-size: 20px;
+      }
+      .numbers small,
+      .line small,
+      header small,
+      table {
+        font-size: 11px;
+      }
+      .tracks {
+        grid-template-columns: 42px 1fr;
+      }
+      .axis {
+        font-size: 10px;
+      }
+      .axis em {
+        font-size: 9px;
+      }
+      .note {
+        font-size: 12px;
+      }
+      .stripe {
+        margin-left: 4px;
+      }
+      h2 {
+        font-size: 16px;
+      }
+      .day {
+        font-size: 11px;
+      }
+      .week button {
+        font-size: 11px;
+      }
+      .label {
+        font-size: 12px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <strong>夜航</strong><small>2026 年 10 月 26 日 — 11 月 1 日</small>
+    </header>
+    <nav>
+      <h1>睡眠记录</h1>
+      <div class="filters">
+        <button data-source="watch" aria-pressed="true">
+          <i class="dot"></i>手表</button
+        ><button data-source="phone" aria-pressed="true">
+          <i class="dot phone"></i>手机</button
+        ><button id="reset">↺ 重置</button>
+      </div>
+    </nav>
+    <div class="grid">
+      <section class="hero">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 420 250"
+          preserveAspectRatio="none"
+        >
+          <defs>
+            <radialGradient id="glow">
+              <stop stop-color="#ffcdaa" stop-opacity=".5" />
+              <stop offset="1" stop-color="#ffb9d1" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <circle cx="329" cy="104" r="95" fill="url(#glow)" />
+          <circle cx="329" cy="104" r="31" fill="#ffe2b9" />
+          <g fill="#f1dcff">
+            <circle cx="229" cy="43" r="2" />
+            <circle cx="386" cy="60" r="1.7" />
+            <circle cx="287" cy="22" r="1" />
+            <circle cx="273" cy="90" r="1.4" />
+            <circle cx="369" cy="128" r="1" />
+            <path d="M265 46l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" />
+          </g>
+          <path
+            d="M0 180L80 161 158 183 240 144 257 150 321 127 365 143 420 102V250H0Z"
+            fill="#636299"
+          />
+          <path
+            d="M0 154L93 183 182 167 276 198 349 157 420 145V250H0Z"
+            fill="#424c80"
+          />
+          <path d="M0 184Q100 166 205 207T420 170V250H0Z" fill="#283763" />
+          <path d="M0 235Q114 190 205 223T420 197V250H0Z" fill="#192846" />
+        </svg>
+        <p id="date"></p>
+        <div class="big" id="total" aria-live="polite"></div>
+        <p id="caption"></p>
+      </section>
+      <section>
+        <div class="line">
+          <h2>七晚趋势</h2>
+          <small>按起床日 · 选择一晚</small>
+        </div>
+        <div class="week" id="week"></div>
+      </section>
+    </div>
+    <section>
+      <div class="line">
+        <h2>当晚时间轴 · 分钟</h2>
+        <small><i class="stripe"></i>重叠　留白为缺测</small>
+      </div>
+      <div class="numbers" id="numbers"></div>
+      <div id="chart"></div>
+      <p class="note" id="note"></p>
+    </section>
+    <details>
+      <summary id="summary"></summary>
+      <table>
+        <thead>
+          <tr>
+            <th>设备</th>
+            <th>开始 / UTC 偏移</th>
+            <th>结束 / UTC 偏移</th>
+            <th>分钟</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </details>
+    <footer>合成数据 · 仅统计设备记录覆盖时长，缺测不代表清醒</footer>
+  </main>
+  <script>
+    const csv = `wake,source,start,end
+2026-10-26,watch,2026-10-25T23:10-04:00,2026-10-26T06:20-04:00
+2026-10-26,phone,2026-10-26T00:00-04:00,2026-10-26T04:00-04:00
+2026-10-27,watch,2026-10-27T00:35-04:00,2026-10-27T06:55-04:00
+2026-10-28,phone,2026-10-27T22:50-04:00,2026-10-28T06:40-04:00
+2026-10-29,watch,2026-10-28T23:50-04:00,2026-10-29T04:00-04:00
+2026-10-29,phone,2026-10-29T04:00-04:00,2026-10-29T06:30-04:00
+2026-10-30,watch,2026-10-29T22:45-04:00,2026-10-30T06:50-04:00
+2026-10-30,phone,2026-10-30T06:30-04:00,2026-10-30T07:10-04:00
+2026-10-31,phone,2026-10-31T00:10-04:00,2026-10-31T02:00-04:00
+2026-10-31,watch,2026-10-31T02:20-04:00,2026-10-31T06:10-04:00
+2026-11-01,watch,2026-10-31T23:30-04:00,2026-11-01T01:30-04:00
+2026-11-01,phone,2026-11-01T01:00-04:00,2026-11-01T01:15-05:00
+2026-11-01,watch,2026-11-01T01:45-05:00,2026-11-01T06:00-05:00`;
+    const el = (id) => document.getElementById(id);
+    const data = csv
+      .trim()
+      .split("\n")
+      .slice(1)
+      .map((line) => {
+        const [day, source, start, end] = line.split(",");
+        return {
+          day,
+          source,
+          start,
+          end,
+          left: Date.parse(start) / 60000,
+          right: Date.parse(end) / 60000,
+        };
+      });
+    const days = [...new Set(data.map((r) => r.day))].sort();
+    let selected = 6;
+    const sources = [...document.querySelectorAll("[data-source]")];
+    function combine(records) {
+      const edges = [
+        ...new Set(records.flatMap((r) => [r.left, r.right])),
+      ].sort((a, b) => a - b);
+      const pieces = [];
+      let covered = 0,
+        raw = 0;
+      for (let i = 1; i < edges.length; i++) {
+        const left = edges[i - 1],
+          right = edges[i];
+        const active = records.filter(
+          (r) => r.left <= left && r.right >= right,
+        );
+        if (!active.length) continue;
+        pieces.push({ left, right, overlap: active.length > 1 });
+        covered += right - left;
+        raw += (right - left) * active.length;
+      }
+      return {
+        records,
+        pieces,
+        covered,
+        raw,
+        overlap: raw - covered,
+        gap: edges.length ? edges.at(-1) - edges[0] - covered : 0,
+      };
+    }
+    function track(parts, color, start, span) {
+      const bars = parts.map(
+        (r) =>
+          '<rect x="' +
+          (r.left - start) +
+          '" width="' +
+          (r.right - r.left) +
+          '" height="21" fill="' +
+          (r.overlap ? "url(#hatch)" : color) +
+          '"/>',
+      );
+      return (
+        '<svg aria-hidden="true" viewBox="0 0 ' +
+        span +
+        ' 21" preserveAspectRatio="none">' +
+        (color === "#79c1ff"
+          ? '<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="4" height="8"><rect width="4" height="8" fill="#ffda9f"/><path d="M0 0L-4 8M4 0L0 8M8 0L4 8" stroke="#735355"/></pattern></defs>'
+          : "") +
+        bars.join("") +
+        "</svg>"
+      );
+    }
+    const pad = (n) => String(n).padStart(2, "0");
+    function render() {
+      const enabled = sources
+        .filter((b) => b.ariaPressed === "true")
+        .map((b) => b.dataset.source);
+      const nights = days.map((day) =>
+        combine(
+          data.filter((r) => r.day === day && enabled.includes(r.source)),
+        ),
+      );
+      const night = nights[selected];
+      const { records, raw, covered, overlap, gap, pieces } = night;
+      const all = data.filter((r) => r.day === days[selected]);
+      const first = all.reduce((a, b) => (a.left <= b.left ? a : b)),
+        last = all.reduce((a, b) => (a.right >= b.right ? a : b));
+      const span = last.right - first.left;
+      const rollback = selected === 6;
+      el("date").textContent =
+        days[selected].slice(5).replace("-", " 月 ") +
+        " 日 · 周" +
+        "一二三四五六日"[selected];
+      el("total").innerHTML = covered
+        ? Math.floor(covered / 60) +
+          "<span>小时</span>" +
+          pad(covered % 60) +
+          "<span>分钟</span>"
+        : "无数据";
+      el("caption").textContent = covered
+        ? "去重覆盖 · " + covered + " 分钟"
+        : enabled.length
+          ? "所选设备当晚无记录"
+          : "请选择记录来源";
+      nights.forEach((n, i) => {
+        const button = el("week").children[i];
+        button.ariaPressed = String(i === selected);
+        button.innerHTML =
+          "<span>" +
+          (n.covered
+            ? Math.floor(n.covered / 60) + ":" + pad(n.covered % 60)
+            : "—") +
+          '</span><span class="bar"><i style="height:' +
+          (n.covered / 540) * 100 +
+          '%"></i></span><span class="day">' +
+          days[i].slice(5).replace("-", "/") +
+          "</span>";
+        button.setAttribute(
+          "aria-label",
+          days[i] + " " + (n.covered ? n.covered + " 分钟" : "无数据"),
+        );
+      });
+      el("numbers").innerHTML = ["原始合计", "重复时长", "去重覆盖", "内部缺测"]
+        .map(
+          (label, i) =>
+            "<div><small>" +
+            label +
+            "</small><b>" +
+            (covered ? [raw, overlap, covered, gap][i] : "—") +
+            "</b></div>",
+        )
+        .join("");
+      const ticks = [
+        [0, first.start.slice(11, 16), ""],
+        [100, last.end.slice(11, 16), ""],
+      ];
+      if (rollback)
+        ticks.splice(
+          1,
+          0,
+          [20, "01:00", "−04:00"],
+          [100 / 3, "01:00", "−05:00"],
+        );
+      const axis = ticks
+        .map(
+          ([pos, time, zone]) =>
+            '<span style="left:' +
+            pos +
+            '%">' +
+            time +
+            "<br><em>" +
+            zone +
+            "</em></span>",
+        )
+        .join("");
+      el("chart").innerHTML = covered
+        ? '<div class="tracks"><small>分钟</small><div class="axis">' +
+          axis +
+          '</div><div class="label">手表</div>' +
+          track(
+            records.filter((r) => r.source === "watch"),
+            "#b7a3ff",
+            first.left,
+            span,
+          ) +
+          '<div class="label">手机</div>' +
+          track(
+            records.filter((r) => r.source === "phone"),
+            "#55dbd4",
+            first.left,
+            span,
+          ) +
+          '<div class="label">合并</div>' +
+          track(pieces, "#79c1ff", first.left, span) +
+          "</div>"
+        : '<div class="empty">无数据</div>';
+      el("note").textContent = covered
+        ? (rollback ? "时钟回拨，两次 01:00 的 UTC 偏移相差一小时。" : "") +
+          raw +
+          " 分钟减去 " +
+          overlap +
+          " 分钟重复记录，实际覆盖 " +
+          covered +
+          " 分钟。仅计算所选记录首尾之间的缺测。"
+        : "可切换日期或来源查看其他记录。";
+      el("summary").textContent = "设备明细 · " + records.length + " 条记录";
+      function stamp(s) {
+        return s.slice(5, 10) + "<br>" + s.slice(11, 16) + " " + s.slice(16);
+      }
+      el("rows").innerHTML = records
+        .map(
+          (r) =>
+            "<tr><td>" +
+            (r.source === "phone" ? "手机" : "手表") +
+            "</td><td>" +
+            stamp(r.start) +
+            "</td><td>" +
+            stamp(r.end) +
+            "</td><td>" +
+            (r.right - r.left) +
+            "</td></tr>",
+        )
+        .join("");
+    }
+    days.forEach((day, i) => {
+      const button = document.createElement("button");
+      button.onclick = () => {
+        selected = i;
+        render();
+      };
+      el("week").append(button);
+    });
+    sources.forEach(
+      (b) =>
+        (b.onclick = () => {
+          b.ariaPressed = String(b.ariaPressed !== "true");
+          render();
+        }),
+    );
+    el("reset").onclick = () => {
+      selected = 6;
+      sources.forEach((b) => (b.ariaPressed = "true"));
+      document.querySelector("details").open = false;
+      render();
+    };
+    render();
+  </script>
+</html>

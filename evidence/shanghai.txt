@@ -1,0 +1,5 @@
+{
+  union: { covered: 420, overlap: 30, gap: 30 },
+  watchOnly: { covered: 375, overlap: 0, gap: 75 }
+}
+16 subsets agree. Ignoring the offset yields 375
